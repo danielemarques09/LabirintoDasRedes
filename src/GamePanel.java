@@ -60,13 +60,13 @@ public class GamePanel extends JPanel {
         controls.setPreferredSize(new Dimension(175, 0));
         controls.setBorder(BorderFactory.createEmptyBorder(10, 8, 10, 8));
 
-        addButton(controls, "Inventário", this::showInventory);
-        addButton(controls, "Pegar item", this::takeItem);
-        addButton(controls, "Soltar item", this::dropItem);
-        addButton(controls, "Usar Ping", () -> execute("usar ping"));
-        addButton(controls, "Resolver desafio", this::solveChallenge);
-        addButton(controls, "Olhar sala", this::showRoom);
-        addButton(controls, "Ajuda", this::showHelp);
+        addButton(controls, "Inventário(i)", this::showInventory);
+        addButton(controls, "Pegar item(p)", this::takeItem);
+        addButton(controls, "Soltar item(q)", this::dropItem);
+        addButton(controls, "Usar Ping(u)", () -> execute("usar ping"));
+        addButton(controls, "Resolver desafio(t)", this::solveChallenge);
+        addButton(controls, "Olhar sala(o)", this::showRoom);
+        addButton(controls, "Ajuda(h)", this::showHelp);
 
         add(controls, BorderLayout.EAST);
     }
@@ -110,13 +110,41 @@ public class GamePanel extends JPanel {
     }
 
     private void configureKeyboard() {
-        bind("UP", 0, -1); bind("W", 0, -1);
-        bind("DOWN", 0, 1); bind("S", 0, 1);
-        bind("LEFT", -1, 0); bind("A", -1, 0);
-        bind("RIGHT", 1, 0); bind("D", 1, 0);
+        bindMove("UP", 0, -1); bindMove("W", 0, -1);
+        bindMove("DOWN", 0, 1); bindMove("S", 0, 1);
+        bindMove("LEFT", -1, 0); bindMove("A", -1, 0);
+        bindMove("RIGHT", 1, 0); bindMove("D", 1, 0);
+
+        bindAction("I");
+        bindAction("O");
+        bindAction("H");
+        bindAction("P");
+        bindAction("Q");
+        bindAction("U");
+        bindAction("T");
     }
 
-    private void bind(String key, int dx, int dy) {
+    private void bindAction(String key){
+        String name = key;
+        getInputMap(WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(key), name);
+        getActionMap().put(name, new AbstractAction() {
+            @Override public void actionPerformed(ActionEvent e) {
+                if (!game.isFinished()) {
+                    switch (key) {
+                        case "I" -> showInventory();
+                        case "O" -> showRoom();
+                        case "H" -> showHelp();
+                        case "P" -> takeItem();
+                        case "Q" -> dropItem();
+                        case "T" -> solveChallenge();
+                        case "U" -> execute("usar ping");
+                    }
+                }
+            }
+        });
+    }
+
+    private void bindMove(String key, int dx, int dy) {
         String name = "move_" + key;
         getInputMap(WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(key), name);
         getActionMap().put(name, new AbstractAction() {
@@ -169,7 +197,9 @@ public class GamePanel extends JPanel {
     private void showHelp() {
         JOptionPane.showMessageDialog(this,
                 "OBJETIVO\nEncontre os itens e alcance o Gateway antes do ransomware.\n\n" +
-                        "MOVIMENTO\nSetas ou W/A/S/D.\n\n" +
+                        "MOVIMENTO\nSetas ou W/A/S/D.\n\n"+
+                        "TECLAS DE ATALHO\nT (Resolver desafio) | I (Inventário) | O (Olhar sala)\n"+
+                        "U (Usar Ping) | Q (Soltar item) | P (Pegar item) | H (Ajuda)\n\n" +
                         "COMANDOS\nir norte | ir sul | ir leste | ir oeste\n" +
                         "pegar ping | pegar token | pegar log | pegar chave\n" +
                         "solta nome | inventario | usar ping | usar log\n" +

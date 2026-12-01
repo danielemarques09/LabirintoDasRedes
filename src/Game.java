@@ -148,7 +148,6 @@ public class Game {
                 status = arg == null ? "Informe o nome do item." :
                         (dropItem(arg) ? "Item solto: " + arg : "Você não possui esse item.");
                 break;
-            case "inventario":
             case "inventário":
                 status = player.getInventoryString();
                 break;
